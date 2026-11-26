@@ -1,0 +1,6 @@
+{
+  "name": "AI-Powered Student Retention and Early Intervention System",
+  "description": "Full-stack academic analytics platform featuring Random Forest risk classification, StandardScaler preprocessing, SHAP explainability, intervention tracking, and OpenRouter faculty assistance.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

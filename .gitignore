@@ -1,0 +1,9 @@
+node_modules/
+dist/
+dist-server/
+.env
+.mongodb-data/
+__pycache__/
+*.pyc
+ml-service/artifacts/
+ml-service/.venv/
