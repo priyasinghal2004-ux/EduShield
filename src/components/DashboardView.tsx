@@ -64,10 +64,13 @@ function extractClassLabel(
 }
 
 
-function getStudentInitials(name: string): string {
-  const parts = name.trim().split(/\s+/).filter(Boolean);
+function getStudentInitials(name?: string | null): string {
+  const safeName = String(name ?? '').trim();
+  const parts = safeName.split(/\s+/).filter(Boolean);
+
   if (parts.length === 0) return 'ST';
   if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+
   return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
 }
 
@@ -118,7 +121,14 @@ export function DashboardView({
     const assessed = total - unassessed;
 
     const avgAttendance =
-      total > 0 ? students.reduce((sum, s) => sum + s.attendanceRate, 0) / total : 0;
+      total > 0
+        ? students.reduce(
+          (sum, s) => sum + (Number.isFinite(Number(s.attendanceRate))
+            ? Number(s.attendanceRate)
+            : 0),
+          0
+        ) / total
+        : 0;
     const lowAttendanceCount = students.filter((s) => s.attendanceRate < 75).length;
 
     const needingSupport = high + medium;
@@ -194,7 +204,8 @@ export function DashboardView({
       else if (student.currentRiskLevel === 'Medium Risk') existing.medium += 1;
       else if (student.currentRiskLevel === 'High Risk') existing.high += 1;
 
-      existing.attendanceSum += student.attendanceRate;
+     const attendance = Number(student.attendanceRate);
+existing.attendanceSum += Number.isFinite(attendance) ? attendance : 0;
       existing.count += 1;
       map.set(label, existing);
     }
@@ -221,7 +232,10 @@ export function DashboardView({
       .sort((a, b) => {
         const diff = (rank[a.currentRiskLevel] ?? 4) - (rank[b.currentRiskLevel] ?? 4);
         if (diff !== 0) return diff;
-        return a.attendanceRate - b.attendanceRate;
+        return (
+  (Number(a.attendanceRate) || 0) -
+  (Number(b.attendanceRate) || 0)
+);
       })
       .slice(0, 6);
   }, [students]);
@@ -724,14 +738,16 @@ export function DashboardView({
                       </div>
                     </td>
                     <td
-                      className={`py-3.5 px-4 text-center font-mono-tabular font-semibold ${student.attendanceRate < 75
-                          ? 'text-[#EF4444]'
-                          : student.attendanceRate < 82
-                            ? 'text-[#D97706]'
-                            : 'text-[#0F2454]'
+                      className={`py-3.5 px-4 text-center font-mono-tabular font-semibold ${(Number(student.attendanceRate) || 0) < 75
+                        ? 'text-[#EF4444]'
+                        : (Number(student.attendanceRate) || 0) < 82
+                          ? 'text-[#D97706]'
+                          : 'text-[#0F2454]'
                         }`}
                     >
-                      {student.attendanceRate.toFixed(1)}%
+                      {(Number.isFinite(Number(student.attendanceRate))
+  ? Number(student.attendanceRate)
+  : 0).toFixed(1)}%
                     </td>
                     <td className="py-3.5 px-4 text-center">
                       <RiskIndicator level={student.currentRiskLevel} />
