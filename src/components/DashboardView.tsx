@@ -44,14 +44,25 @@ const RISK_COLORS = {
   unassessed: '#94A3B8',
 };
 
-function extractClassLabel(className: string): { label: string; sortKey: number } {
-  const match = className.match(/(?:Class|Std|Grade)?\s*(\d+)/i);
+function extractClassLabel(
+  className: string | undefined | null
+): { label: string; sortKey: number } {
+  const safeClassName = String(className ?? '').trim();
+
+  if (!safeClassName) {
+    return { label: 'Other', sortKey: 999 };
+  }
+
+  const match = safeClassName.match(/(?:Class|Std|Grade)?\s*(\d+)/i);
+
   if (match) {
     const num = Number(match[1]);
     return { label: `Class ${num}`, sortKey: num };
   }
-  return { label: className.trim() || 'Other', sortKey: 999 };
+
+  return { label: safeClassName, sortKey: 999 };
 }
+
 
 function getStudentInitials(name: string): string {
   const parts = name.trim().split(/\s+/).filter(Boolean);
@@ -404,9 +415,8 @@ export function DashboardView({
               {metrics.avgAttendance.toFixed(1)}%
             </p>
             <p
-              className={`text-xs font-medium mt-1 font-mono-tabular ${
-                metrics.attendanceDeltaFromNorm >= 0 ? 'text-[#059669]' : 'text-[#DC2626]'
-              }`}
+              className={`text-xs font-medium mt-1 font-mono-tabular ${metrics.attendanceDeltaFromNorm >= 0 ? 'text-[#059669]' : 'text-[#DC2626]'
+                }`}
             >
               {metrics.attendanceDeltaFromNorm >= 0
                 ? `↑ +${metrics.attendanceDeltaFromNorm.toFixed(1)}% vs. 75% norm`
@@ -714,13 +724,12 @@ export function DashboardView({
                       </div>
                     </td>
                     <td
-                      className={`py-3.5 px-4 text-center font-mono-tabular font-semibold ${
-                        student.attendanceRate < 75
+                      className={`py-3.5 px-4 text-center font-mono-tabular font-semibold ${student.attendanceRate < 75
                           ? 'text-[#EF4444]'
                           : student.attendanceRate < 82
                             ? 'text-[#D97706]'
                             : 'text-[#0F2454]'
-                      }`}
+                        }`}
                     >
                       {student.attendanceRate.toFixed(1)}%
                     </td>
