@@ -30,6 +30,11 @@ const EMPTY_FORM = {
   consecutiveAbsences: '0',
 };
 
+function safeNumber(value: unknown, fallback = 0): number {
+  const number = Number(value);
+  return Number.isFinite(number) ? number : fallback;
+}
+
 export function StudentsView({
   students,
   currentUser,
@@ -61,10 +66,10 @@ export function StudentsView({
       if (classFilter !== 'All' && s.className !== classFilter) return false;
       if (q) {
         const match =
-          s.name.toLowerCase().includes(q) ||
-          s.studentId.toLowerCase().includes(q) ||
-          s.className.toLowerCase().includes(q) ||
-          s.rollNumber.toLowerCase().includes(q);
+          String(s.name ?? '').toLowerCase().includes(q) ||
+          String(s.studentId ?? '').toLowerCase().includes(q) ||
+          String(s.className ?? '').toLowerCase().includes(q) ||
+          String(s.rollNumber ?? '').toLowerCase().includes(q);
         if (!match) return false;
       }
       return true;
@@ -90,11 +95,11 @@ export function StudentsView({
       name: student.name,
       className: student.className,
       academicYear: student.academicYear,
-      attendanceRate: String(student.attendanceRate),
-      gpa: String(student.gpa),
-      failedCourses: String(student.failedCourses),
-      disciplinaryIncidents: String(student.disciplinaryIncidents),
-      consecutiveAbsences: String(student.consecutiveAbsences),
+      attendanceRate: String(safeNumber(student.attendanceRate, 85)),
+      gpa: String(safeNumber(student.gpa, 3)),
+      failedCourses: String(safeNumber(student.failedCourses)),
+      disciplinaryIncidents: String(safeNumber(student.disciplinaryIncidents)),
+      consecutiveAbsences: String(safeNumber(student.consecutiveAbsences)),
     });
     setFormError(null);
     setModalOpen(true);
@@ -213,11 +218,10 @@ export function StudentsView({
               key={tab}
               type="button"
               onClick={() => setRiskFilter(tab)}
-              className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                riskFilter === tab
+              className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${riskFilter === tab
                   ? 'bg-white text-[#1D6FF2] font-semibold shadow-xs'
                   : 'text-[#4B638E] hover:text-[#0F2454]'
-              }`}
+                }`}
             >
               {tab}
             </button>
@@ -271,10 +275,10 @@ export function StudentsView({
                       </div>
                     </td>
                     <td className="py-3 px-3 text-right font-mono-tabular font-medium text-[#0F2454]">
-                      {s.attendanceRate.toFixed(1)}%
+                      {safeNumber(s.attendanceRate).toFixed(1)}%
                     </td>
                     <td className="py-3 px-3 text-right font-mono-tabular text-[#35507D]">
-                      {s.gpa.toFixed(2)}
+                      {safeNumber(s.gpa).toFixed(2)}
                     </td>
                     <td className="py-3 px-3 text-right font-mono-tabular text-[#35507D]">
                       {s.failedCourses}
